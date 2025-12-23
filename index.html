@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tenangin | Platform Konseling Digital Gen Z</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .bento-card {
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .bento-card:hover {
+            transform: translateY(-8px) scale(1.01);
+            box-shadow: 0 30px 60px -12px rgba(99, 102, 241, 0.15);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        
+        .pulse-red {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .payment-option.active {
+            border-color: #6366f1;
+            background-color: #f5f3ff;
+        }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 overflow-x-hidden">
+
+    <!-- Notifikasi Sistem -->
+    <div id="toast-container" class="fixed top-24 right-6 z-[100] space-y-3 pointer-events-none"></div>
+
+    <!-- Navigasi Utama -->
+    <nav class="fixed top-0 w-full z-[80] px-4 md:px-8 py-6">
+        <div class="max-w-7xl mx-auto flex justify-between items-center glass px-6 py-4 rounded-[2rem] shadow-xl border-white/50">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('hero')">
+                <div class="w-11 h-11 bg-indigo-600 rounded-[14px] flex items-center justify-center text-white shadow-indigo-200 shadow-2xl">
+                    <i data-lucide="sparkles" class="w-6 h-6"></i>
+                </div>
+                <span class="text-2xl font-black tracking-tighter text-slate-900">Tenangin<span class="text-indigo-600">.</span></span>
+            </div>
+            
+            <div id="nav-links" class="hidden md:flex items-center gap-10 text-[15px] font-bold text-slate-500">
+                <a href="#fitur" class="hover:text-indigo-600 transition-all">Fitur</a>
+                <a href="#psikolog" class="hover:text-indigo-600 transition-all">Psikolog</a>
+                <a href="#testimoni" class="hover:text-indigo-600 transition-all">Testimoni</a>
+            </div>
+
+            <div id="nav-auth" class="flex items-center gap-3">
+                <!-- Konten dinamis via JS -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- App View Container -->
+    <div id="app-view">
+        <!-- Render dinamis di sini -->
+    </div>
+
+    <!-- TEMPLATE: HERO & LANDING -->
+    <template id="view-hero">
+        <main class="pt-40 pb-20">
+            <section class="max-w-7xl mx-auto px-6 text-center">
+                <div class="inline-flex items-center gap-2 bg-indigo-50 border border-indigo-100 px-5 py-2 rounded-full text-indigo-600 text-[13px] font-bold mb-10 uppercase tracking-[0.2em]">
+                    <span class="flex h-2 w-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                    Safe Space Mahasiswa
+                </div>
+                <h1 class="text-6xl md:text-8xl font-black tracking-tight mb-8 leading-[1.05]">
+                    Chill aja. <br>
+                    <span class="gradient-text">Ceritain semua.</span>
+                </h1>
+                <p class="max-w-2xl mx-auto text-xl text-slate-500 mb-12 font-medium leading-relaxed">
+                    Platform konseling digital pertama yang didesain buat Gen Z. Curhat instan ke AI, atau booking Psikolog Pro. Gak pake ribet.
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-5">
+                    <button onclick="navigate('ai-chat')" class="flex items-center justify-center gap-3 bg-slate-900 text-white px-10 py-5 rounded-3xl font-bold shadow-2xl hover:bg-indigo-600 transition-all active:scale-95">
+                        <i data-lucide="bot" class="w-6 h-6"></i>
+                        Curhat ke AI (Free)
+                    </button>
+                    <button onclick="navigate('booking')" class="flex items-center justify-center gap-3 bg-white border-2 border-slate-100 text-slate-900 px-10 py-5 rounded-3xl font-bold hover:border-indigo-500 transition-all active:scale-95">
+                        <i data-lucide="video" class="w-6 h-6"></i>
+                        Pesan Psikolog Pro
+                    </button>
+                </div>
+            </section>
+
+            <!-- Bento Features -->
+            <section id="fitur" class="max-w-7xl mx-auto px-6 py-32">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="md:col-span-2 glass p-10 rounded-[3rem] bento-card flex flex-col justify-between h-[400px]">
+                        <div>
+                            <div class="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mb-8 shadow-sm">
+                                <i data-lucide="shield-check" class="w-8 h-8"></i>
+                            </div>
+                            <h3 class="text-3xl font-extrabold mb-4 tracking-tight">Verified & Safe</h3>
+                            <p class="text-slate-500 text-lg leading-relaxed">Identitas kamu terjaga secara profesional. Kami menghubungkan profil akademik untuk layanan yang lebih akuntabel.</p>
+                        </div>
+                    </div>
+                    <div class="glass p-10 rounded-[3rem] bento-card bg-indigo-600 text-white border-none h-[400px]">
+                        <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center mb-8">
+                            <i data-lucide="message-square" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-2xl font-extrabold mb-4">AI First Listener</h3>
+                        <p class="text-indigo-100 leading-relaxed">Ngerasa burnout jam 2 pagi? AI kami siap nemenin curhat tanpa nge-judge kamu.</p>
+                    </div>
+                    <div class="glass p-10 rounded-[3rem] bento-card h-[400px]">
+                        <div class="w-14 h-14 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center mb-8 shadow-sm">
+                            <i data-lucide="layout-grid" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-2xl font-extrabold mb-4 text-slate-900">Seamless Flow</h3>
+                        <p class="text-slate-500 leading-relaxed">Pesan psikolog langsung atau lewat bantuan AI. Semua riwayat tersinkron otomatis.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Psikolog Preview Section -->
+            <section id="psikolog" class="bg-indigo-50 py-24 px-6">
+                <div class="max-w-7xl mx-auto">
+                    <div class="text-center mb-16">
+                        <h2 class="text-4xl md:text-5xl font-black mb-4 text-slate-900 leading-tight">Expert yang Siap <br><span class="gradient-text">Dengerin Kamu</span></h2>
+                        <p class="text-slate-500 font-medium">Psikolog berlisensi yang ngerti banget keresahan mahasiswa.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <!-- Preview Psikolog Card 1 -->
+                        <div class="bg-white p-6 rounded-[2.5rem] shadow-sm hover:shadow-xl transition-all group text-left">
+                            <div class="relative mb-6 overflow-hidden rounded-[2rem] aspect-square">
+                                <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=400" alt="Psikolog" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-1 text-sm font-bold shadow-sm">
+                                    <i data-lucide="star" class="w-4 h-4 text-orange-400 fill-orange-400"></i> 4.9
+                                </div>
+                            </div>
+                            <h4 class="text-xl font-bold text-slate-900 mb-1">Dina Maharani, M.Psi.</h4>
+                            <p class="text-indigo-600 text-sm font-semibold mb-4">Spesialis Stres Akademik</p>
+                            <button onclick="navigate('booking')" class="w-full bg-slate-50 text-indigo-600 py-3 rounded-2xl font-bold hover:bg-indigo-600 hover:text-white transition-all">Pilih Psikolog</button>
+                        </div>
+                        <!-- Preview Card 2 -->
+                        <div class="bg-white p-6 rounded-[2.5rem] shadow-sm hover:shadow-xl transition-all group text-left">
+                            <div class="relative mb-6 overflow-hidden rounded-[2rem] aspect-square">
+                                <img src="https://images.unsplash.com/photo-1559839734-2b71f1536783?auto=format&fit=crop&q=80&w=400" alt="Psikolog" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-1 text-sm font-bold shadow-sm">
+                                    <i data-lucide="star" class="w-4 h-4 text-orange-400 fill-orange-400"></i> 4.8
+                                </div>
+                            </div>
+                            <h4 class="text-xl font-bold text-slate-900 mb-1">dr. Andi Wijaya</h4>
+                            <p class="text-indigo-600 text-sm font-semibold mb-4">Psikolog Klinis</p>
+                            <button onclick="navigate('booking')" class="w-full bg-slate-50 text-indigo-600 py-3 rounded-2xl font-bold hover:bg-indigo-600 hover:text-white transition-all">Pilih Psikolog</button>
+                        </div>
+                        <!-- Preview Card 3 -->
+                        <div class="bg-white p-6 rounded-[2.5rem] shadow-sm hover:shadow-xl transition-all group text-left">
+                            <div class="relative mb-6 overflow-hidden rounded-[2rem] aspect-square">
+                                <img src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&q=80&w=400" alt="Psikolog" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-1 text-sm font-bold shadow-sm">
+                                    <i data-lucide="star" class="w-4 h-4 text-orange-400 fill-orange-400"></i> 5.0
+                                </div>
+                            </div>
+                            <h4 class="text-xl font-bold text-slate-900 mb-1">Siska Amelia, M.Psi.</h4>
+                            <p class="text-indigo-600 text-sm font-semibold mb-4">Eksper Masalah Relasi</p>
+                            <button onclick="navigate('booking')" class="w-full bg-slate-50 text-indigo-600 py-3 rounded-2xl font-bold hover:bg-indigo-600 hover:text-white transition-all">Pilih Psikolog</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Testimoni Section -->
+            <section id="testimoni" class="max-w-7xl mx-auto px-6 py-32">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl md:text-5xl font-black mb-4">Real Story, <span class="gradient-text">Real Results.</span></h2>
+                    <p class="text-slate-500 font-medium">Dengerin apa kata temen-temen kamu yang udah pake Tenangin.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
+                    <div class="glass p-8 rounded-[3rem] bento-card relative">
+                        <div class="absolute -top-4 -left-2 text-indigo-200 opacity-50">
+                            <i data-lucide="quote" class="w-16 h-16"></i>
+                        </div>
+                        <div class="flex items-center gap-4 mb-6">
+                            <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=100" class="w-12 h-12 rounded-full object-cover border-2 border-indigo-100" alt="Avatar">
+                            <div>
+                                <h4 class="font-bold text-slate-900">Rizky, 21th</h4>
+                                <p class="text-xs text-indigo-600 font-bold uppercase tracking-widest">Mahasiswa IT</p>
+                            </div>
+                        </div>
+                        <p class="text-slate-600 leading-relaxed font-medium italic">"Gila sih, curhat ke AI-nya nolong banget pas jam 2 pagi lagi burnout ngerjain skripsi. Responnya berasa dipahami banget sebelum akhirnya mutusin booking Psikolog besoknya. Recommended!"</p>
+                    </div>
+                    <div class="bg-indigo-600 p-8 rounded-[3rem] bento-card text-white">
+                        <div class="flex items-center gap-4 mb-6">
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100" class="w-12 h-12 rounded-full object-cover border-2 border-indigo-400" alt="Avatar">
+                            <div>
+                                <h4 class="font-bold">Aulia, 19th</h4>
+                                <p class="text-xs text-indigo-200 font-bold uppercase tracking-widest">Mahasiswa Kedokteran</p>
+                            </div>
+                        </div>
+                        <p class="text-indigo-50 leading-relaxed font-medium italic">"Dulu takut banget mau ke psikolog karena stigma. Pake Tenangin berasa kayak chat temen aja. Psikolognya ga nakutin dan data aku aman banget. Akhirnya bisa napas lega lagi."</p>
+                    </div>
+                    <div class="glass p-8 rounded-[3rem] bento-card">
+                        <div class="flex items-center gap-4 mb-6">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100" class="w-12 h-12 rounded-full object-cover border-2 border-indigo-100" alt="Avatar">
+                            <div>
+                                <h4 class="font-bold text-slate-900">Bagus, 22th</h4>
+                                <p class="text-xs text-indigo-600 font-bold uppercase tracking-widest">Fresh Graduate</p>
+                            </div>
+                        </div>
+                        <p class="text-slate-600 leading-relaxed font-medium italic">"Fitur Context Bridge-nya juara. Pas mulai video call sama Psikolog, beliau udah tau poin masalah aku dari chat AI. Gak perlu repot ngulang cerita dari awal lagi. Efisien banget!"</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="bg-white border-t border-slate-100 py-16 px-6">
+                <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8 text-center md:text-left">
+                    <div>
+                        <div class="flex items-center justify-center md:justify-start gap-3 mb-4">
+                            <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white">
+                                <i data-lucide="sparkles"></i>
+                            </div>
+                            <span class="text-xl font-black">Tenangin.</span>
+                        </div>
+                        <p class="text-slate-400 text-sm max-w-xs font-medium">Platform pendampingan mental pertama buat Gen Z di Indonesia. #TenangItuPerlu</p>
+                    </div>
+                    <div class="flex gap-8 text-slate-400 font-bold text-sm">
+                        <a href="#" class="hover:text-indigo-600 transition-all">About</a>
+                        <a href="#" class="hover:text-indigo-600 transition-all">Privacy</a>
+                        <a href="#" class="hover:text-indigo-600 transition-all">Terms</a>
+                        <a href="#" class="hover:text-indigo-600 transition-all">Contact</a>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </template>
+
+    <!-- TEMPLATE: REGISTER / AUTH -->
+    <template id="view-auth">
+        <div class="min-h-screen flex items-center justify-center px-6 py-20 bg-slate-50">
+            <div class="w-full max-w-lg bg-white p-12 rounded-[3.5rem] shadow-[0_32px_64px_-12px_rgba(0,0,0,0.1)] border border-slate-50">
+                <div class="text-center mb-10">
+                    <div class="w-20 h-20 bg-indigo-50 text-indigo-600 rounded-[28px] flex items-center justify-center mx-auto mb-6 shadow-indigo-100 shadow-xl">
+                        <i data-lucide="user-plus" class="w-10 h-10"></i>
+                    </div>
+                    <h2 class="text-4xl font-black mb-3">Mulai Tenang.</h2>
+                    <p class="text-slate-500 font-medium">Buat akun untuk akses layanan Tenangin.</p>
+                </div>
+                <form id="form-register" class="space-y-5" onsubmit="handleRegister(event)">
+                    <div class="text-left">
+                        <label class="block text-[13px] font-bold text-slate-400 uppercase tracking-wider mb-2 ml-2">Nama Lengkap</label>
+                        <input type="text" id="reg-name" required placeholder="Siapa nama kamu?" class="w-full px-6 py-5 bg-slate-50 border-2 border-transparent rounded-3xl focus:border-indigo-500 focus:bg-white outline-none transition-all font-medium">
+                    </div>
+                    <div class="text-left">
+                        <label class="block text-[13px] font-bold text-slate-400 uppercase tracking-wider mb-2 ml-2">Asal Kampus / Sekolah</label>
+                        <input type="text" id="reg-campus" required placeholder="Nama instansi kamu" class="w-full px-6 py-5 bg-slate-50 border-2 border-transparent rounded-3xl focus:border-indigo-500 focus:bg-white outline-none transition-all font-medium">
+                    </div>
+                    <div class="text-left">
+                        <label class="block text-[13px] font-bold text-slate-400 uppercase tracking-wider mb-2 ml-2">Email</label>
+                        <input type="email" id="reg-email" required placeholder="email@kamu.com" class="w-full px-6 py-5 bg-slate-50 border-2 border-transparent rounded-3xl focus:border-indigo-500 focus:bg-white outline-none transition-all font-medium">
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 text-white py-5 rounded-3xl font-bold text-lg shadow-xl shadow-indigo-200 hover:bg-indigo-700 transition-all transform active:scale-[0.98] mt-4">
+                        Daftar Sekarang
+                    </button>
+                </form>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE: DASHBOARD USER -->
+    <template id="view-dashboard">
+        <div class="max-w-7xl mx-auto px-6 pt-40 pb-20 text-left">
+            <header class="mb-12">
+                <h2 class="text-sm font-bold text-indigo-600 uppercase tracking-[0.2em] mb-2">Halo, <span id="user-display-name">Kamu</span> 👋</h2>
+                <h1 class="text-5xl font-black tracking-tight">Siap buat jadi <span class="gradient-text">lebih tenang?</span></h1>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div onclick="navigate('ai-chat')" class="bg-indigo-600 p-8 rounded-[2.5rem] text-white cursor-pointer group hover:shadow-2xl transition-all h-[240px] flex flex-col justify-between shadow-indigo-200 shadow-xl">
+                    <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                        <i data-lucide="bot"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold mb-1">Curhat ke AI</h3>
+                        <p class="text-indigo-100 text-sm">Tersedia 24 jam buat dengerin kamu.</p>
+                    </div>
+                </div>
+                
+                <div onclick="navigate('booking')" class="bg-slate-900 p-8 rounded-[2.5rem] text-white cursor-pointer group hover:shadow-2xl transition-all h-[240px] flex flex-col justify-between">
+                    <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center">
+                        <i data-lucide="video"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold mb-1">Konseling Psikolog</h3>
+                        <p class="text-slate-400 text-sm">Direct access ke ahli berlisensi.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 rounded-[2.5rem] border border-slate-100 flex flex-col justify-between h-[240px] shadow-sm">
+                    <div>
+                        <h3 class="font-bold text-slate-400 uppercase text-[11px] tracking-widest mb-4">Aktivitas Terakhir</h3>
+                        <div id="recent-activity" class="text-sm font-bold text-slate-700"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Data rekam medis terjaga privat.</p>
+                </div>
+            </div>
+
+            <div class="mt-12">
+                <h3 class="text-2xl font-black mb-8">Jadwal Sesi Mendatang</h3>
+                <div id="upcoming-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE: AI CHAT INTERFACE -->
+    <template id="view-ai-chat">
+        <div class="max-w-4xl mx-auto px-6 pt-32 pb-10 h-screen flex flex-col">
+            <div class="flex-1 bg-white rounded-[3rem] shadow-2xl flex flex-col overflow-hidden border border-slate-50">
+                <header class="p-6 bg-indigo-600 text-white flex justify-between items-center">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center">
+                            <i data-lucide="bot"></i>
+                        </div>
+                        <div class="text-left">
+                            <h3 class="font-bold text-lg">Tenangin AI</h3>
+                            <p class="text-xs text-indigo-200">Selalu dengerin, nggak menghakimi</p>
+                        </div>
+                    </div>
+                    <button onclick="navigate('dashboard')" class="p-3 hover:bg-white/10 rounded-2xl transition-all"><i data-lucide="x"></i></button>
+                </header>
+                
+                <div id="chat-messages" class="flex-1 p-8 overflow-y-auto space-y-6 hide-scroll"></div>
+
+                <div id="ai-recommendation" class="hidden mx-8 mb-4 p-5 bg-indigo-50 rounded-3xl border border-indigo-100 flex items-center justify-between shadow-sm">
+                    <div class="flex items-center gap-4 text-left">
+                        <div class="w-10 h-10 bg-indigo-600 text-white rounded-xl flex items-center justify-center shadow-lg shadow-indigo-100">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                        </div>
+                        <p class="text-xs font-bold text-indigo-900">Sepertinya kamu butuh bantuan ahli. Lanjut ke Psikolog?</p>
+                    </div>
+                    <button onclick="navigate('booking')" class="bg-indigo-600 text-white px-5 py-2 rounded-xl text-xs font-bold shadow-lg shadow-indigo-100">Booking Sekarang</button>
+                </div>
+
+                <div class="p-6 bg-slate-50 border-t">
+                    <form onsubmit="handleAIChat(event)" class="flex gap-4">
+                        <input type="text" id="chat-input" placeholder="Tumpahin semuanya di sini..." class="flex-1 bg-white border-none rounded-[20px] px-6 py-4 text-sm font-medium outline-none shadow-sm focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" class="bg-indigo-600 text-white p-4 rounded-[20px] shadow-lg shadow-indigo-100">
+                            <i data-lucide="send" class="w-6 h-6"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE: BOOKING & DIRECTORY -->
+    <template id="view-booking">
+        <div class="max-w-7xl mx-auto px-6 pt-32 pb-20 text-left">
+            <header class="mb-12">
+                <h1 class="text-4xl font-black mb-4">Temukan Psikolog</h1>
+                <p class="text-slate-500 font-medium">Akses langsung ke bantuan profesional tanpa ribet.</p>
+            </header>
+
+            <div id="psychologist-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE: PAYMENT GATEWAY (NEW) -->
+    <template id="view-payment">
+        <div class="min-h-screen flex items-center justify-center px-6 py-32 bg-slate-50">
+            <div class="w-full max-w-lg bg-white p-10 rounded-[3.5rem] shadow-2xl border border-slate-50 relative overflow-hidden">
+                <!-- Loading Overlay -->
+                <div id="payment-processing" class="hidden absolute inset-0 z-50 bg-white/90 backdrop-blur-sm flex items-center justify-center flex-col text-center">
+                    <div class="w-16 h-16 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin mb-6"></div>
+                    <h3 class="text-xl font-black text-slate-900">Memproses Pembayaran...</h3>
+                    <p class="text-slate-500 text-sm">Mohon tunggu sebentar, Tenangin sedang validasi.</p>
+                </div>
+
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-black mb-2">Pilih Pembayaran</h2>
+                    <p class="text-slate-500 text-sm font-medium italic">Satu langkah lagi menuju ketenangan.</p>
+                </div>
+
+                <!-- Billing Summary -->
+                <div class="bg-indigo-50 p-6 rounded-3xl mb-8 flex justify-between items-center">
+                    <div class="text-left">
+                        <p id="pay-psych-name" class="font-bold text-indigo-900">Psikolog</p>
+                        <p class="text-xs text-indigo-400 font-black uppercase tracking-tighter">Sesi Konseling Online</p>
+                    </div>
+                    <div class="text-right">
+                        <p id="pay-amount" class="text-xl font-black text-indigo-600">Rp 0</p>
+                    </div>
+                </div>
+
+                <!-- Payment Methods -->
+                <div class="space-y-3 mb-10">
+                    <div onclick="selectPayment('gopay')" class="payment-option p-4 border-2 border-slate-100 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:bg-slate-50">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600">
+                                <i data-lucide="wallet"></i>
+                            </div>
+                            <span class="font-bold text-slate-700">GoPay</span>
+                        </div>
+                        <div class="check-circle w-6 h-6 border-2 border-slate-200 rounded-full"></div>
+                    </div>
+                    <div onclick="selectPayment('dana')" class="payment-option p-4 border-2 border-slate-100 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:bg-slate-50">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 bg-sky-100 rounded-xl flex items-center justify-center text-sky-600 font-black text-xs">DANA</div>
+                            <span class="font-bold text-slate-700">DANA</span>
+                        </div>
+                        <div class="check-circle w-6 h-6 border-2 border-slate-200 rounded-full"></div>
+                    </div>
+                    <div onclick="selectPayment('qris')" class="payment-option p-4 border-2 border-slate-100 rounded-2xl flex items-center justify-between cursor-pointer transition-all hover:bg-slate-50">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600">
+                                <i data-lucide="qr-code"></i>
+                            </div>
+                            <span class="font-bold text-slate-700">QRIS / All Bank</span>
+                        </div>
+                        <div class="check-circle w-6 h-6 border-2 border-slate-200 rounded-full"></div>
+                    </div>
+                </div>
+
+                <div class="flex gap-4">
+                    <button onclick="navigate('booking')" class="flex-1 py-5 bg-slate-100 text-slate-500 rounded-3xl font-bold hover:bg-slate-200 transition-all">Batal</button>
+                    <button onclick="confirmPayment()" id="btn-confirm-pay" disabled class="flex-[2] py-5 bg-slate-200 text-slate-400 rounded-3xl font-bold transition-all">Konfirmasi</button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- TEMPLATE: PSYCHOLOGIST CHAT ROOM -->
+    <template id="view-psych-chat">
+        <div class="h-screen bg-slate-50 flex flex-col md:flex-row overflow-hidden">
+            <div class="flex-1 flex flex-col h-full bg-white relative">
+                <header class="p-5 border-b flex justify-between items-center shadow-sm z-10 bg-white">
+                    <div class="flex items-center gap-4">
+                        <button onclick="navigate('dashboard')" class="p-2 hover:bg-slate-100 rounded-full transition-all md:hidden"><i data-lucide="chevron-left"></i></button>
+                        <div class="relative">
+                            <img id="active-psych-img" src="" class="w-12 h-12 rounded-2xl object-cover shadow-sm">
+                            <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 border-2 border-white rounded-full"></div>
+                        </div>
+                        <div class="text-left">
+                            <h3 id="active-psych-name" class="font-black text-slate-900 leading-none">Psikolog</h3>
+                            <div class="flex items-center gap-2 mt-1">
+                                <p class="text-[10px] font-bold text-emerald-600 uppercase tracking-widest">Online</p>
+                                <span class="text-[10px] text-slate-400">•</span>
+                                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Sesi Aktif</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button class="p-3 bg-indigo-50 text-indigo-600 rounded-2xl hover:bg-indigo-600 hover:text-white transition-all"><i data-lucide="video" class="w-5 h-5"></i></button>
+                        <button onclick="navigate('dashboard')" class="p-3 bg-red-50 text-red-600 rounded-2xl hover:bg-red-600 hover:text-white transition-all"><i data-lucide="phone-off" class="w-5 h-5"></i></button>
+                    </div>
+                </header>
+                <div id="psych-chat-messages" class="flex-1 p-6 overflow-y-auto space-y-6 hide-scroll bg-slate-50/50"></div>
+                <div class="p-5 border-t bg-white">
+                    <form onsubmit="handlePsychChat(event)" class="flex gap-4 items-center">
+                        <input type="text" id="psych-chat-input" placeholder="Tulis pesan untuk Psikolog..." class="flex-1 bg-slate-100 border-none rounded-2xl px-6 py-4 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" class="bg-indigo-600 text-white p-4 rounded-2xl shadow-xl shadow-indigo-100 hover:scale-105 active:scale-95 transition-all"><i data-lucide="send" class="w-6 h-6"></i></button>
+                    </form>
+                </div>
+            </div>
+            <div class="w-full md:w-[400px] border-l bg-white h-full hidden lg:flex flex-col text-left">
+                <div class="p-6 border-b flex items-center gap-3">
+                    <div class="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
+                        <i data-lucide="database" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-black text-slate-900 uppercase text-xs tracking-widest">Context Bridge</h3>
+                </div>
+                <div class="flex-1 overflow-y-auto p-6 space-y-8 hide-scroll">
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 bg-indigo-600 rounded-full"></span>
+                            <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Analisis AI</h4>
+                        </div>
+                        <div class="bg-indigo-50 p-5 rounded-3xl border border-indigo-100">
+                            <p id="room-ai-summary" class="text-xs text-indigo-900 italic font-medium leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 bg-slate-300 rounded-full"></span>
+                            <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Logs Curhat AI</h4>
+                        </div>
+                        <div id="room-chat-logs" class="space-y-3"></div>
+                    </div>
+                </div>
+                <div class="p-6 border-t bg-slate-50">
+                    <p class="text-[10px] text-slate-400 text-center font-bold">Data disinkronkan dari database Tenangin</p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <script>
+        // --- DATA & STATE ---
+        const PSYCHOLOGISTS = [
+            { id: 1, name: "Dina Maharani, M.Psi.", specialty: "Stres Akademik", price: 150000, img: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=400" },
+            { id: 2, name: "dr. Andi Wijaya", specialty: "Psikolog Klinis", price: 120000, img: "https://images.unsplash.com/photo-1559839734-2b71f1536783?auto=format&fit=crop&q=80&w=400" },
+            { id: 3, name: "Siska Amelia, M.Psi.", specialty: "Relasi & Burnout", price: 175000, img: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=w=400" }
+        ];
+
+        let state = {
+            user: JSON.parse(localStorage.getItem('tenangin_user')) || null,
+            aiChat: JSON.parse(localStorage.getItem('tenangin_ai_chat')) || [],
+            bookings: JSON.parse(localStorage.getItem('tenangin_bookings')) || [],
+            psychChat: [],
+            activePsych: null,
+            pendingBooking: null,
+            selectedPayment: null
+        };
+
+        // --- NAVIGATION ---
+        function navigate(viewId, params = null) {
+            if (!state.user && !['hero', 'auth'].includes(viewId)) {
+                showToast("Daftar dulu yuk!", "info");
+                viewId = 'auth';
+            }
+
+            const appView = document.getElementById('app-view');
+            const template = document.getElementById(`view-${viewId}`);
+            if (!template) return;
+
+            appView.innerHTML = template.innerHTML;
+            lucide.createIcons();
+            updateNavbar();
+
+            if (viewId === 'dashboard') renderDashboard();
+            if (viewId === 'ai-chat') renderAIChat();
+            if (viewId === 'booking') renderBooking();
+            if (viewId === 'psych-chat') renderPsychChatRoom(params);
+            if (viewId === 'payment') renderPayment();
+            
+            window.scrollTo(0, 0);
+        }
+
+        function updateNavbar() {
+            const authDiv = document.getElementById('nav-auth');
+            const nav = document.querySelector('nav');
+            const isNoNavView = document.querySelector('#psych-chat-messages') || document.querySelector('#payment-processing');
+            
+            if(isNoNavView) nav.classList.add('hidden');
+            else nav.classList.remove('hidden');
+
+            if (state.user) {
+                authDiv.innerHTML = `
+                    <div onclick="navigate('dashboard')" class="flex items-center gap-3 bg-slate-100 px-4 py-2 rounded-2xl cursor-pointer hover:bg-slate-200 transition-all border border-slate-200 shadow-sm">
+                        <span class="text-sm font-bold text-slate-700">${state.user.name.split(' ')[0]}</span>
+                        <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white text-xs font-bold shadow-md">${state.user.name.charAt(0)}</div>
+                    </div>
+                `;
+            } else {
+                authDiv.innerHTML = `<button onclick="navigate('auth')" class="bg-indigo-600 text-white px-6 py-2.5 rounded-2xl text-sm font-bold shadow-lg shadow-indigo-100 hover:bg-indigo-700 transition-all">Daftar</button>`;
+            }
+            lucide.createIcons();
+        }
+
+        // --- AUTH ---
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value;
+            const campus = document.getElementById('reg-campus').value;
+            state.user = { name, campus };
+            localStorage.setItem('tenangin_user', JSON.stringify(state.user));
+            showToast(`Halo, ${name}! 👋`, "success");
+            navigate('dashboard');
+        }
+
+        // --- DASHBOARD ---
+        function renderDashboard() {
+            document.getElementById('user-display-name').innerText = state.user.name;
+            const activity = document.getElementById('recent-activity');
+            activity.innerHTML = state.aiChat.length > 0 ? `<div class="flex items-center gap-2"><i data-lucide="bot" class="w-4 h-4 text-indigo-500"></i> ${state.aiChat.length} Pesan Curhat AI</div>` : "Ayo mulai cerita.";
+            
+            const list = document.getElementById('upcoming-list');
+            if (state.bookings.length > 0) {
+                list.innerHTML = state.bookings.map(b => `
+                    <div class="bg-white p-6 rounded-[2rem] border border-slate-100 flex justify-between items-center shadow-sm">
+                        <div class="flex items-center gap-4">
+                            <img src="${b.img}" class="w-12 h-12 rounded-xl object-cover shadow-sm">
+                            <div class="text-left">
+                                <p class="font-bold text-slate-900 text-sm md:text-base">${b.name}</p>
+                                <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest">Sesi Aktif</p>
+                            </div>
+                        </div>
+                        <button onclick="navigate('psych-chat', ${b.id})" class="bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-lg hover:scale-105 transition-all">Chat</button>
+                    </div>
+                `).join('');
+            } else {
+                list.innerHTML = `<p class="text-slate-400 italic text-sm font-medium">Belum ada sesi aktif.</p>`;
+            }
+            lucide.createIcons();
+        }
+
+        // --- AI CHAT ---
+        function handleAIChat(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const val = input.value.trim();
+            if (!val) return;
+            state.aiChat.push({ role: 'user', text: val });
+            input.value = '';
+            renderAIChat();
+            setTimeout(() => {
+                let res = "Aku dengerin kamu. Ceritain lagi dong.";
+                if (val.toLowerCase().includes("tugas")) res = "Tugas kampus emang sering bikin stres. Tenang ya.";
+                state.aiChat.push({ role: 'bot', text: res });
+                localStorage.setItem('tenangin_ai_chat', JSON.stringify(state.aiChat));
+                renderAIChat();
+                if (state.aiChat.length > 4) document.getElementById('ai-recommendation').classList.remove('hidden');
+            }, 800);
+        }
+
+        function renderAIChat() {
+            const container = document.getElementById('chat-messages');
+            if (!container) return;
+            container.innerHTML = state.aiChat.map(m => `
+                <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[80%] p-4 text-sm font-medium shadow-sm ${m.role === 'user' ? 'bg-indigo-600 text-white rounded-2xl rounded-tr-none' : 'bg-slate-100 text-slate-800 rounded-2xl rounded-tl-none'}">${m.text}</div>
+                </div>
+            `).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // --- BOOKING ---
+        function renderBooking() {
+            const list = document.getElementById('psychologist-list');
+            list.innerHTML = PSYCHOLOGISTS.map(p => `
+                <div class="bg-white p-6 rounded-[2.5rem] border border-slate-100 hover:shadow-xl transition-all group text-left">
+                    <img src="${p.img}" class="w-full h-48 rounded-[1.8rem] object-cover mb-6 shadow-sm">
+                    <h4 class="font-black text-xl mb-1">${p.name}</h4>
+                    <p class="text-indigo-600 text-sm font-bold mb-4">${p.specialty}</p>
+                    <div class="flex items-center justify-between border-t pt-5">
+                        <span class="text-sm font-bold text-slate-400">Rp ${p.price.toLocaleString()}</span>
+                        <button onclick="goToPayment(${p.id})" class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-indigo-600 transition-all">Pesan</button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // --- PAYMENT LOGIC ---
+        function goToPayment(id) {
+            state.pendingBooking = PSYCHOLOGISTS.find(p => p.id === id);
+            navigate('payment');
+        }
+
+        function renderPayment() {
+            const p = state.pendingBooking;
+            document.getElementById('pay-psych-name').innerText = p.name;
+            document.getElementById('pay-amount').innerText = `Rp ${p.price.toLocaleString()}`;
+            lucide.createIcons();
+        }
+
+        function selectPayment(method) {
+            state.selectedPayment = method;
+            document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.check-circle').forEach(el => el.classList.remove('bg-indigo-600', 'border-indigo-600'));
+            
+            const selected = document.querySelector(`.payment-option[onclick*="${method}"]`);
+            selected.classList.add('active');
+            selected.querySelector('.check-circle').classList.add('bg-indigo-600', 'border-indigo-600');
+            
+            const btn = document.getElementById('btn-confirm-pay');
+            btn.disabled = false;
+            btn.classList.remove('bg-slate-200', 'text-slate-400');
+            btn.classList.add('bg-indigo-600', 'text-white', 'shadow-xl', 'shadow-indigo-100');
+        }
+
+        function confirmPayment() {
+            document.getElementById('payment-processing').classList.remove('hidden');
+            setTimeout(() => {
+                const p = state.pendingBooking;
+                if(!state.bookings.find(b => b.id === p.id)) {
+                    state.bookings.push(p);
+                    localStorage.setItem('tenangin_bookings', JSON.stringify(state.bookings));
+                }
+                showToast("Pembayaran Berhasil! Sesi diaktifkan.", "success");
+                navigate('dashboard');
+            }, 2500);
+        }
+
+        // --- PSYCH CHAT ROOM ---
+        function renderPsychChatRoom(psychId) {
+            const p = PSYCHOLOGISTS.find(x => x.id === psychId) || PSYCHOLOGISTS[0];
+            state.activePsych = p;
+            document.getElementById('active-psych-img').src = p.img;
+            document.getElementById('active-psych-name').innerText = p.name;
+            if (state.psychChat.length === 0) {
+                state.psychChat.push({ role: 'psych', text: `Halo ${state.user.name}, saya ${p.name.split(',')[0]}. Mari kita mulai sesinya.` });
+            }
+            renderPsychMessages();
+            renderRoomContext();
+        }
+
+        function handlePsychChat(e) {
+            e.preventDefault();
+            const input = document.getElementById('psych-chat-input');
+            const val = input.value.trim();
+            if (!val) return;
+            state.psychChat.push({ role: 'user', text: val });
+            input.value = '';
+            renderPsychMessages();
+            setTimeout(() => {
+                state.psychChat.push({ role: 'psych', text: "Terima kasih sudah berbagi." });
+                renderPsychMessages();
+            }, 1500);
+        }
+
+        function renderPsychMessages() {
+            const container = document.getElementById('psych-chat-messages');
+            if (!container) return;
+            container.innerHTML = state.psychChat.map(m => `
+                <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[75%] p-4 text-sm font-medium shadow-sm ${m.role === 'user' ? 'bg-indigo-600 text-white rounded-3xl rounded-tr-none' : 'bg-white text-slate-800 rounded-3xl rounded-tl-none border border-slate-100'}">${m.text}</div>
+                </div>
+            `).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function renderRoomContext() {
+            const container = document.getElementById('room-chat-logs');
+            const summary = document.getElementById('room-ai-summary');
+            if (state.aiChat.length === 0) {
+                container.innerHTML = `<p class="text-[10px] text-slate-400 italic font-bold">Belum ada riwayat AI.</p>`;
+                summary.innerText = "Tidak ada konteks.";
+                return;
+            }
+            summary.innerText = "Analisis AI: Menunjukkan tanda kelelahan.";
+            container.innerHTML = state.aiChat.slice(-5).map(m => `
+                <div class="p-3 ${m.role === 'user' ? 'bg-slate-50 border-l-2 border-slate-300' : 'bg-indigo-50 border-l-2 border-indigo-400'} rounded-r-2xl shadow-sm">
+                    <p class="text-[8px] font-black text-slate-400 uppercase mb-1">${m.role}</p>
+                    <p class="text-[10px] text-slate-700 font-bold leading-relaxed">${m.text}</p>
+                </div>
+            `).join('');
+        }
+
+        // --- UI UTILS ---
+        function showToast(msg, type = "info") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = { success: 'bg-emerald-500', info: 'bg-indigo-500' };
+            toast.className = `${colors[type] || 'bg-slate-900'} text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 transition-all transform translate-x-full duration-300 font-bold text-sm pointer-events-auto border border-white/20`;
+            toast.innerHTML = `<i data-lucide="bell" class="w-4 h-4"></i> ${msg}`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => toast.classList.remove('translate-x-full'), 10);
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        window.onload = () => navigate('hero');
+    </script>
+</body>
+</html>
